@@ -99,31 +99,85 @@ Decisiones de diseño:
 * Si el stock total de un equipo se edita, el disponible se recalcula y no puede quedar bajo las unidades que están arrendadas.
 * Toda escritura se confirma en una transacción: si algo falla, se hace `rollback` y la base de datos queda como estaba.
 
-## Pruebas de demostración
-
-| Paso | Acción | Resultado esperado |
-|---|---|---|
-| 1 | Crear categoría y equipo con stock total 5 | Stock disponible 5 |
-| 2 | Crear cliente y registrar arriendo de 2 unidades | Stock disponible 3; arriendo ACTIVO |
-| 3 | Intentar arrendar 4 unidades adicionales | Operación rechazada; stock sigue en 3 |
-| 4 | Devolver arriendo de 2 unidades | Stock disponible 5; estado DEVUELTO |
-| 5 | Intentar devolver el mismo arriendo | Operación rechazada; stock sigue en 5 |
-| 6 | Cerrar y reabrir la aplicación; mostrar gráficos | Datos persistentes y gráficos basados en la BD |
-
-> Pendiente...
-
 ## Capturas
 
-> Pendiente...
+### Interfaz
+
+**Categorías**
+
+![Pestaña de categorías](assets/capturas/Categorias.png)
+
+**Equipos**
+
+![Pestaña de equipos](assets/capturas/Equipos.png)
+
+**Clientes**
+
+![Pestaña de clientes](assets/capturas/Clientes.png)
+
+**Arriendos y devoluciones**
+
+![Pestaña de arriendos](assets/capturas/Arriendos.png)
+
+### Gráficos
+
+Gráficos generados con Matplotlib a partir de la base de datos: cantidad de arriendos por categoría y equipos con mayor número de arriendos.
+
+![Gráficos de Matplotlib](assets/capturas/Grafico.png)
+
+
+### Pruebas de demoastración
+
+**Paso 1:** categoría y equipo con stock total 5, stock disponible 5.
+
+![Paso 1](assets/capturas/Paso1.png)
+
+**Paso 2:** arriendo de 2 unidades; stock disponible 3 y arriendo ACTIVO.
+
+![Paso 2](assets/capturas/Paso2.png)
+
+**Paso 3:** intento de arrendar 4 unidades adicionales; operación rechazada y stock en 3.
+
+![Paso 3](assets/capturas/Paso3.png)
+
+**Paso 4:** devolución del arriendo; stock disponible 5 y estado DEVUELTO.
+
+![Paso 4](assets/capturas/Paso4.png)
+
+**Paso 5:** intento de devolver el mismo arriendo; operación rechazada y stock en 5.
+
+![Paso 5](assets/capturas/Paso5.png)
+
+**Paso 6:** aplicación cerrada y reabierta; los datos persisten y los gráficos se generan desde la base de datos.
+
+![Paso 6](assets/capturas/Paso6.png)
 
 ## Factory Method
 
-> Pendiente...
+**Problema que resuelve.** Cada tipo de equipamiento tiene su propia regla de precio. Sin un patrón, el CRUD tendría `if tipo == ...` repartidos por todo el código y habría que modificarlo cada vez que aparezca un tipo nuevo.
+
+**Estructura (`src/factory.py`).**
+
+| Rol | Clases |
+|---|---|
+| Creador base | `CreadorEquipo`, con el método fábrica `fabricar()` y la operación común `crear()` |
+| Creadores concretos | `CreadorRaqueta`, `CreadorPelota`, `CreadorCasco`, `CreadorOtro` |
+| Productos concretos | De clase padre `Equipo` proceden `Raqueta`, `PelotaFutbol`, `Casco` |
+
+Cada creador concreto redefine `fabricar()` para decidir qué clase instanciar. `crear()` es común a todos: arma los datos del equipo y deja `stock_disponible` igual a `stock_total`. El diccionario `CREADORES` y la función `obtener_creador(tipo)` eligen el creador a partir del texto del tipo (`raqueta`, `pelota_futbol`, `casco` u `otro`).
+
+**Reglas de precio por tipo** (`calcular_precio(dias)`):
+
+| Tipo | Regla |
+|---|---|
+| Raqueta | 10% de descuento desde 3 días |
+| Pelota de fútbol | 10% de descuento siempre |
+| Casco | 10% de descuento desde 5 días |
+
+Estas reglas son una decisión de diseño del equipo para mostrar el polimorfismo.
 
 ## Fuentes consultadas
 
-> Pendiente...
-* **Tkinter:**
-* **Matplotlib:**
-* **Factory Method:**
-* **SQLAlchemy:**
+* matplotlib.pyplot.bar - Matplotlib 3.11.2 documentation. (s. f.). [https://matplotlib.org/stable/api/_as_gen/matplotlib.pyplot.bar.html](https://matplotlib.org/stable/api/_as_gen/matplotlib.pyplot.bar.html)
+* SQLAlchemy ORM - SQLAlchemy 2.0 Documentation. (s. f.). [https://docs.sqlalchemy.org/en/20/orm/](https://docs.sqlalchemy.org/en/20/orm/)
+* tkinter.ttk - Tk themed widgets. (s. f.). Python Documentation. [https://docs.python.org/3/library/tkinter.ttk.html](https://docs.python.org/3/library/tkinter.ttk.html)
