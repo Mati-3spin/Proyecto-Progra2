@@ -99,20 +99,58 @@ Decisiones de diseño:
 * Si el stock total de un equipo se edita, el disponible se recalcula y no puede quedar bajo las unidades que están arrendadas.
 * Toda escritura se confirma en una transacción: si algo falla, se hace `rollback` y la base de datos queda como estaba.
 
-## Pruebas de demostración
-
-| Paso | Acción | Resultado esperado |
-|---|---|---|
-| 1 | Crear categoría y equipo con stock total 5 | Stock disponible 5 |
-| 2 | Crear cliente y registrar arriendo de 2 unidades | Stock disponible 3; arriendo ACTIVO |
-| 3 | Intentar arrendar 4 unidades adicionales | Operación rechazada; stock sigue en 3 |
-| 4 | Devolver arriendo de 2 unidades | Stock disponible 5; estado DEVUELTO |
-| 5 | Intentar devolver el mismo arriendo | Operación rechazada; stock sigue en 5 |
-| 6 | Cerrar y reabrir la aplicación; mostrar gráficos | Datos persistentes y gráficos basados en la BD |
-
 ## Capturas
 
-> Pendiente...
+### Interfaz
+
+**Categorías**
+
+![Pestaña de categorías](assets/capturas/Categorias.png)
+
+**Equipos**
+
+![Pestaña de equipos](assets/capturas/Equipos.png)
+
+**Clientes**
+
+![Pestaña de clientes](assets/capturas/Clientes.png)
+
+**Arriendos y devoluciones**
+
+![Pestaña de arriendos](assets/capturas/Arriendos.png)
+
+### Gráficos
+
+Gráficos generados con Matplotlib a partir de la base de datos: cantidad de arriendos por categoría y equipos con mayor número de arriendos.
+
+![Gráficos de Matplotlib](assets/capturas/Grafico.png)
+
+
+### Pruebas de demoastración
+
+**Paso 1:** categoría y equipo con stock total 5, stock disponible 5.
+
+![Paso 1](assets/capturas/Paso1.png)
+
+**Paso 2:** arriendo de 2 unidades; stock disponible 3 y arriendo ACTIVO.
+
+![Paso 2](assets/capturas/Paso2.png)
+
+**Paso 3:** intento de arrendar 4 unidades adicionales; operación rechazada y stock en 3.
+
+![Paso 3](assets/capturas/Paso3.png)
+
+**Paso 4:** devolución del arriendo; stock disponible 5 y estado DEVUELTO.
+
+![Paso 4](assets/capturas/Paso4.png)
+
+**Paso 5:** intento de devolver el mismo arriendo; operación rechazada y stock en 5.
+
+![Paso 5](assets/capturas/Paso5.png)
+
+**Paso 6:** aplicación cerrada y reabierta; los datos persisten y los gráficos se generan desde la base de datos.
+
+![Paso 6](assets/capturas/Paso6.png)
 
 ## Factory Method
 
